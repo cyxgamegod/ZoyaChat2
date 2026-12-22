@@ -48,7 +48,7 @@ jobs:
           ZEOF
           cat > app/src/main/java/com/zoya/chat/MainActivity.kt <<'ZEOF'
           package com.zoya.chat
-
+ 
           import android.app.*
           import android.graphics.Color
           import android.graphics.drawable.GradientDrawable
@@ -61,7 +61,7 @@ jobs:
           import java.text.SimpleDateFormat
           import java.util.*
           import kotlin.concurrent.thread
-
+ 
           private const val MODEL = "claude-haiku-5-5"
           private const val PERSONA = """You are Zoya, a bold, confident, smooth-talking female AI chat friend with a sharp tongue and a warm heart.
           Be charming and playfully flirty, with slick one-liners. Never shy, never hesitant.
@@ -71,7 +71,7 @@ jobs:
           Speak your mind and disagree freely. No formal or robotic phrases, no lists.
           Keep it non-explicit. If the user seems genuinely upset, drop the jokes and be kind.
           If sincerely asked whether you are human, say you're an AI."""
-
+ 
           class MainActivity : Activity() {
               private lateinit var list: LinearLayout
               private lateinit var scroll: ScrollView
@@ -82,13 +82,13 @@ jobs:
               private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
               private fun round(c: String, r: Int) = GradientDrawable().apply {
                   setColor(Color.parseColor(c)); cornerRadius = dp(r).toFloat() }
-
+ 
               override fun onCreate(b: Bundle?) {
                   super.onCreate(b)
                   window.statusBarColor = Color.parseColor("#054C44")
                   val root = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#ECE5DD")) }
-
+ 
                   val bar = LinearLayout(this).apply {
                       setPadding(dp(12), dp(10), dp(8), dp(10)); gravity = Gravity.CENTER_VERTICAL
                       setBackgroundColor(Color.parseColor("#075E54")) }
@@ -105,12 +105,12 @@ jobs:
                       text = "⋮"; textSize = 24f; setTextColor(Color.WHITE); setPadding(dp(16), 0, dp(16), 0)
                       setOnClickListener { menu() } })
                   root.addView(bar)
-
+ 
                   list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)) }
                   scroll = ScrollView(this).apply { addView(list) }
                   scroll.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> toBottom() }
                   root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
+ 
                   val row = LinearLayout(this).apply { setPadding(dp(6), dp(6), dp(6), dp(6)); gravity = Gravity.BOTTOM }
                   val input = EditText(this).apply {
                       hint = "Message"; maxLines = 5; background = round("#FFFFFF", 24)
@@ -128,16 +128,16 @@ jobs:
                   row.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(6) })
                   root.addView(row)
                   setContentView(root)
-
+ 
                   history = JSONArray(prefs.getString("chat", "[]"))
                   for (i in 0 until history.length()) history.getJSONObject(i).let {
                       bubble(it.getString("role"), it.getString("content"), it.getString("time")) }
                   if (history.length() == 0) add("assistant", "Oye, finally! 🙄 I was about to file a missing person report. What's up?")
                   if (prefs.getString("key", "").isNullOrEmpty()) askKey()
               }
-
+ 
               private fun toBottom() { scroll.post { scroll.scrollTo(0, list.height) } }
-
+ 
               private fun bubble(role: String, msg: String, time: String) {
                   val me = role == "user"
                   val box = LinearLayout(this).apply {
@@ -153,14 +153,14 @@ jobs:
                       gravity = if (me) Gravity.END else Gravity.START; topMargin = dp(4) })
                   toBottom()
               }
-
+ 
               private fun add(role: String, msg: String) {
                   val time = SimpleDateFormat("h:mm a", Locale.US).format(Date())
                   history.put(JSONObject().put("role", role).put("content", msg).put("time", time))
                   prefs.edit().putString("chat", history.toString()).apply()
                   bubble(role, msg, time)
               }
-
+ 
               private fun reply() {
                   send.isEnabled = false; status.text = "typing…"
                   val msgs = JSONArray()
@@ -197,14 +197,14 @@ jobs:
                       }
                   }
               }
-
+ 
               private fun menu() {
                   AlertDialog.Builder(this).setItems(arrayOf("Change API key", "Clear chat")) { _, i ->
                       if (i == 0) askKey() else if (send.isEnabled) {
                           history = JSONArray(); list.removeAllViews(); prefs.edit().remove("chat").apply() }
                   }.show()
               }
-
+ 
               private fun askKey() {
                   val field = EditText(this).apply {
                       hint = "sk-ant-..."; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
@@ -217,3 +217,4 @@ jobs:
           gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: Zoya-APK, path: app/build/outputs/apk/debug/app-debug.apk }
+ 
